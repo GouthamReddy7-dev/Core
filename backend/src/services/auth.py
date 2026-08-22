@@ -119,7 +119,14 @@ class AuthService:
             ) from exc
 
         email = str(claims.get("email") or "").strip().lower()
-        if not email or not claims.get("email_verified"):
+        # Determine the sign-in provider from Firebase token claims.
+        # Email/password accounts for pre-provisioned employees skip email_verified
+        # because Firebase does not auto-verify them — they are added by admins.
+        # Google OAuth accounts are always auto-verified by Google.
+        firebase_identities = claims.get("firebase", {}) or {}
+        sign_in_provider = firebase_identities.get("sign_in_provider", "")
+        is_password_provider = sign_in_provider == "password"
+        if not email or (not claims.get("email_verified") and not is_password_provider):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="A verified company email is required.")
         user = db.query(Person).filter(Person.email == email).first()
         if not user:

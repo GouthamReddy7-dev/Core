@@ -130,7 +130,10 @@ function LoginForm() {
         router.push(target);
         return;
       }
-      await signInWithEmailAndPassword(firebaseAuth, email.trim().toLowerCase(), password);
+      const credential = await signInWithEmailAndPassword(firebaseAuth, email.trim().toLowerCase(), password);
+      // Force-refresh the ID token so the backend always receives a fresh token
+      // with correct sign_in_provider claims, avoiding any stale cached tokens.
+      await credential.user.getIdToken(true);
     } catch (err: any) {
       console.error(err);
       if (typeof window !== "undefined") {

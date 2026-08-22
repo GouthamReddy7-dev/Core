@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged, signOut as firebaseSignOut, User as FirebaseUser } from "firebase/auth";
@@ -161,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const response = await fetch(`${base}/auth/firebase-session`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id_token: await fbUser.getIdToken() }),
+      body: JSON.stringify({ id_token: await fbUser.getIdToken(true) }),
     });
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
